@@ -94,9 +94,6 @@ function render() {
     const cell = document.createElement('div');
     cell.className = 'day-cell other-month';
     cell.style.cssText = `
-        height: 70px;
-        min-height: 70px;
-        max-height: 70px;
         overflow: hidden;
         position: relative;
         padding: 4px;
@@ -120,14 +117,16 @@ function render() {
     cell.addEventListener('click', () => {
         clearTimeout(clickTimer);
         clickTimer = setTimeout(() => {
-            selectedDate = { y: viewYear, m: viewMonth, d, key };
+            viewYear = prevYear;
+            viewMonth = prevMonth;
+            selectedDate = { y: prevYear, m: prevMonth, d: prevDay, key: prevKey };
             render();
         }, 200);
     });
 
     cell.addEventListener('dblclick', () => {
         clearTimeout(clickTimer);
-        selectDay(viewYear, viewMonth, d, key);
+        selectDay(prevYear, prevMonth, prevDay, prevKey);
     });
     grid.appendChild(cell);
   }
@@ -153,9 +152,6 @@ for (let d = 1; d <= daysInMonth; d++) {
     cell.className = cls;
     cell.style.cssText = '';
     cell.style.cssText = `
-        height: 70px;
-        min-height: 70px;
-        max-height: 70px;
         overflow: hidden;
         position: relative;
         padding: 4px;
@@ -239,9 +235,6 @@ for (let d = 1; d <= daysInMonth; d++) {
     const cell = document.createElement('div');
     cell.className = 'day-cell other-month';
     cell.style.cssText = `
-        height: 70px;
-        min-height: 70px;
-        max-height: 70px;
         overflow: hidden;
         position: relative;
         padding: 4px;
@@ -512,7 +505,17 @@ function updateScheduleSidebar() {
   }).join('');
 }
 
-// "Add" button
+// "Add" button: adds a quick event (title only) to the selected date
+function addEvent() {
+  const input = document.getElementById('event-input');
+  const title = input.value.trim();
+  if (!title || !selectedDate) return;
+  if (!events[selectedDate.key]) events[selectedDate.key] = [];
+  events[selectedDate.key].push({ title });
+  input.value = '';
+  render();
+}
+
 document.getElementById('add-btn').addEventListener('click', addEvent);
 
 // "Enter" key in event input
