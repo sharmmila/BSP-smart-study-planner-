@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="calendar.css">
     <link rel="stylesheet" href="modal.css">
     <link rel="stylesheet" href="timeline.css">
+    <link rel="stylesheet" href="taskprogress.css">
 </head>
 <body style="background: #80a88d;">
     <div class="container" style="padding: 5px; gap: 5px;">
@@ -327,10 +328,39 @@
                     <p>Track your tasks and monitor your productivity</p>
                 </div>
                 <hr>
-                <!-- Content -->
-                <div class="content-section">
-                    <h2>Task Progress</h2>
-                    <p>Your tasks will appear here</p>
+                <!-- Content (filled in by taskprogress.js, styled by taskprogress.css) -->
+                <div class="tp-container">
+                    <!-- Progress rings + counters -->
+                    <div id="tp-summary" class="tp-summary"></div>
+
+                    <!-- Filters -->
+                    <div class="tp-filters">
+                        <div class="tp-chips">
+                            <button class="tp-chip active" data-status="all">All</button>
+                            <button class="tp-chip" data-status="overdue">Overdue</button>
+                            <button class="tp-chip" data-status="today">Today</button>
+                            <button class="tp-chip" data-status="week">This week</button>
+                            <button class="tp-chip" data-status="later">Later</button>
+                            <button class="tp-chip" data-status="completed">Completed</button>
+                        </div>
+                        <div class="tp-selects">
+                            <select id="tp-filter-priority" title="Filter by priority">
+                                <option value="all">All priorities</option>
+                                <option value="high">High priority</option>
+                                <option value="mid">Mid priority</option>
+                                <option value="low">Low priority</option>
+                            </select>
+                            <select id="tp-filter-difficulty" title="Filter by difficulty">
+                                <option value="all">All difficulties</option>
+                                <option value="easy">Easy</option>
+                                <option value="medium">Medium</option>
+                                <option value="hard">Hard</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Grouped task list -->
+                    <div id="tp-list" class="tp-list"></div>
                 </div>
             </div>
 
@@ -711,7 +741,7 @@ function renderWeekly() {
             const height = Math.max((endH - startH) * hourH - 4, 20);
 
             const block = document.createElement('div');
-            block.className = 'wk-event';
+            block.className = 'wk-event' + (ev.done ? ' done' : '');
             block.style.top = `${top}px`;
             block.style.height = `${height}px`;
             block.style.background = color;
@@ -819,7 +849,7 @@ function renderTimeline() {
         dotTops.add(top);
 
         const card = document.createElement('div');
-        card.className = 'timeline-event' + (cols >= 3 ? ' compact' : '');
+        card.className = 'timeline-event' + (cols >= 3 ? ' compact' : '') + (event.done ? ' done' : '');
         card.style.top = `${top - 10}px`;
         card.style.height = `${Math.max(height - 16, 28)}px`;
         card.style.borderLeft = `3px solid ${color}`;
@@ -1023,6 +1053,7 @@ generateTimeline();
     <!-- Link to external calendar JavaScript file -->
     <script src="calendartest.js"></script>
     <script src="modal.js"></script>
+    <script src="taskprogress.js"></script>
 
     <button class="floating-add-btn">+</button>
 </body>

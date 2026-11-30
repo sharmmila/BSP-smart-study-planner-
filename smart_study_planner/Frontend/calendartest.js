@@ -206,6 +206,7 @@ for (let d = 1; d <= daysInMonth; d++) {
           line-height: 1.2;
       `;
           tag.textContent = ev.title || ev;
+          tag.className = 'month-tag' + (ev.done ? ' done' : '');
         tagsWrapper.appendChild(tag);
     });
 
@@ -339,8 +340,16 @@ function renderEvents() {
     evts.forEach((ev, i) => {
       // Create the main event item container
       const el = document.createElement('div');
-      el.className = 'event-item';
- 
+      el.className = 'event-item' + (ev.done ? ' done' : '');
+
+      // Checkbox to mark the task as done (toggleTaskDone is in taskprogress.js)
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.className = 'event-check';
+      check.checked = !!ev.done;
+      check.title = ev.done ? 'Mark as not done' : 'Mark as done';
+      check.addEventListener('change', () => toggleTaskDone(selectedDate.key, i));
+
       // Create the colored dot (different color for each event)
       const dot = document.createElement('div');
       dot.className = 'event-dot';
@@ -357,6 +366,7 @@ function renderEvents() {
       const eventTitle = ev.title || 'Untitled';
       const eventComments = ev.comments ? ` - ${ev.comments}` : '';
       titleSpan.textContent = eventTitle + eventComments;
+      titleSpan.className = 'event-title-text';
       titleSpan.style.fontWeight = '500';
       textContainer.appendChild(titleSpan);
       
@@ -393,6 +403,7 @@ function renderEvents() {
         // Re-render to update the displayed calendar
         render();
       });
+      el.appendChild(check);
       el.appendChild(dot);
       el.appendChild(textContainer);
       el.appendChild(del);
