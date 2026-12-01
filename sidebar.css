@@ -3,7 +3,7 @@
    ============================================ */
 .sidebar {
     width: 280px;
-    background: #e8ede2;
+    background: #ede9e2;
     color: #ffffff;
     padding: 20px;
     overflow-y: auto;
@@ -55,7 +55,7 @@ body.dark-mode .logo {
 .logo-icon {
     width: 32px;
     height: 32px;
-    background: linear-gradient(135deg, #667eea 0%, #cfe4cf 100%);
+    background: linear-gradient(135deg, #322a1f 0%, #e4e1cf 100%);
     border-radius: 8px;
     display: flex;
     align-items: center;
@@ -108,8 +108,9 @@ body.dark-mode .logo {
 }
 
 .nav-item.active {
-    background: #667eea;
-    color: #ffffff;
+    background: #9d8a7c83;      
+    color: #181616;
+    border: 1px solid #00000000;    /* the outline; change the color or thickness here */ 
 }
 
 .nav-icon {
@@ -202,4 +203,20 @@ body.dark-mode .sidebar-bottom {
 
 .toggle-switch.active .toggle-circle {
     left: 26px;
+}
+
+
+/* ============================================
+   ICONS 
+   ============================================ */
+
+   .icon {
+    --icon-size: 18px;                      /* change this to resize every icon */
+
+    display: block;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    background-color: currentColor;         /* follows the text color in every state */
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
 }
