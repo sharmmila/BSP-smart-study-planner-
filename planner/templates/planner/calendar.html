@@ -1,0 +1,1048 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - TaskTales</title>
+    <link rel="stylesheet" href="{% static 'planner/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'planner/css/sidebar.css' %}">
+    <link rel="stylesheet" href="{% static 'planner/css/calendar.css' %}">
+    <link rel="stylesheet" href="{% static 'planner/css/modal.css' %}">
+    <link rel="stylesheet" href="{% static 'planner/css/timeline.css' %}">
+    <link rel="stylesheet" href="{% static 'planner/css/leaderboard.css' %}">
+</head>
+<body style="background: #80a88d;">
+    <div class="container" style="padding: 5px; gap: 5px;">
+        <!-- ================================================
+             SIDEBAR SECTION - Left navigation panel
+             ================================================ -->
+        <aside class="sidebar" id="main-sidebar" style="border-radius: 16px;">
+            <!-- Logo and user info -->
+            <div class="logo" style="justify-content: space-between;">
+                <div id="logo-content" style="display:flex; align-items:center; gap:10px;">
+                    <div class="logo-icon"></div>
+                    <div>
+                        <div class="logo-text">{{ request.user.username }}</div>
+                        <div class="logo-email">{{ request.user.email }}</div>
+                    </div>
+                </div>
+                <button 
+                    onclick="toggleSidebar()" 
+                    id="sidebar-toggle-btn" 
+                    style="
+                        background: transparent; 
+                        border: none; 
+                        color: #3d5f50; 
+                        font-size: 20px; 
+                        cursor: pointer;
+                        flex-shrink: 0;
+                    ">☰</button>
+            </div>
+
+            <!-- Navigation menu - Links to different pages/tabs -->
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-tab="homepage">
+                    <span class="nav-icon"><img src="{% static 'planner/icons/homepage.png' %}" alt="icon" width="16" height="16"></span>
+                    <span>Homepage</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="calendar">
+                    <span class="nav-icon"><img src="{% static 'planner/icons/calendar.png' %}" alt="icon" width="16" height="16"></span>
+                    <span>Calendar</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="task-progress">
+                    <span class="nav-icon">✓</span>
+                    <span>Task Progress</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="leaderboard">
+                    <span class="nav-icon">🏆</span>
+                    <span>Leaderboard</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="tbd2">
+                    <span class="nav-icon">⚙️</span>
+                    <span>TBD</span>
+                </a>
+            </nav>
+
+            <!-- Logout and theme toggle buttons -->
+            <div class="sidebar-bottom">
+                <form method="post" action="{% url 'logout' %}" style="display: contents;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">
+                        <span style="font-size: 16px;">🚪</span>
+                        <span>Logout</span>
+                    </button>
+                </form>
+                <div class="theme-toggle" id="themeToggle">
+                    <span>☀️</span>
+                    <span>Light mode</span>
+                    <div class="toggle-switch">
+                        <div class="toggle-circle"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ================================================
+             MAIN CONTENT - Right side content area
+             ================================================ -->
+        <main class="main-content" style="border-radius: 16px; overflow: hidden;">
+            <!-- HOMEPAGE TAB - Default page shown on load -->
+            <div id="homepage" class="tab-content active">
+                <!-- Banner header -->
+                <div class="page-banner">
+                    <h1>Welcome to TaskTales</h1>
+                    <p>Manage your tasks and organize your day efficiently</p>
+                </div>
+                <hr>
+                <!-- Content -->
+                <div class="content-section">
+                    <h2>Welcome to TaskTales Homepage</h2>
+                    <p>Select an option from the sidebar to get started</p>
+                </div>
+            </div>
+
+            <!-- CALENDAR TAB - Calendar page -->
+            <div id="calendar" class="tab-content">
+                <div style="display: flex; flex-direction: column; height: 100%;">
+
+                    <!-- Banner at top, full width -->
+                    <div class="page-banner">
+                        <h1>Calendar</h1>
+                        <p>Plan your schedule and track important dates</p>
+                    </div>  
+                    <hr>
+                    <!-- View Toggle -->
+                    <div style="display: flex; align-items: center; gap: 8px; padding: 12px 16px 0;">
+                        <div id="view-toggle" class="view-toggle">
+                            <button id="btn-monthly" class="view-btn active" onclick="switchView('monthly')">Monthly</button>
+                            <button id="btn-weekly" class="view-btn" onclick="switchView('weekly')">Weekly</button>
+                        </div>
+                    </div>
+                    <!-- Calendar + Schedule side by side below banner -->
+                    <div style="display: flex; gap: 0px; flex: 1; min-height: 0;">
+
+                        <!-- Left side - Calendar -->
+                        <div class="calendar-column">
+                            <div class="calendar-card">
+
+                                <!-- Calendar header with navigation buttons -->
+                                <div class="calendar-header">
+                                    <button id="prev">← Prev</button>
+                                    <h2 id="month-label"></h2>
+                                    <button id="next">Next →</button>
+                                    <button id="today-btn">Today</button>
+                                    <!-- Month/Year picker dropdown -->
+                                    <div style="position:relative; display:inline-block;">
+                                        <button id="month-picker-btn" onclick="toggleMonthPicker()">📅 Jump to…</button>
+                                        <div id="month-picker-dropdown" class="month-picker-dropdown" style="display: none;">
+                                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                                <button class="picker-arrow" onclick="pickerChangeYear(-1)">‹</button>
+                                                <span id="picker-year-label" style="flex:1;text-align:center;font-weight:600;font-size:14px;"></span>
+                                                <button class="picker-arrow" onclick="pickerChangeYear(1)">›</button>
+                                            </div>
+                                            <div id="picker-month-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- MONTHLY VIEW -->
+                                <div id="monthly-view">
+                                    <div class="weekdays">
+                                        <div>Sun</div><div>Mon</div><div>Tue</div>
+                                        <div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                                    </div>
+                                    <div id="cal-grid"></div>
+                                </div>
+
+                                <!-- WEEKLY VIEW -->
+                                <div id="weekly-view" style="display:none; overflow-x: auto;">
+                                    <div id="week-grid"></div>
+                                </div>
+
+                                <div id="add-event-row">
+                                    <input type="text" id="event-input" placeholder="Add event...">
+                                    <button id="add-btn">Add</button>
+                                </div>
+                                <div id="event-date-label">Select a day</div>
+                                <div id="event-list"></div>
+                            </div>
+                        </div>
+
+                        <!-- Right side - Daily Schedule Sidebar -->
+                        <div id="schedule-sidebar" class="schedule-sidebar modern-schedule">
+                            <div class="schedule-header-modern">
+                                <h2>Daily Schedule</h2>
+                                <div id="schedule-date">Today's Tasks</div>
+                            </div>
+                            <div class="timeline-wrapper" id="timeline-wrapper" style="margin-top: 16px; padding-top: 10px;">
+                                <div class="timeline-hours" id="timeline-hours"></div>
+                                <div class="timeline-content" id="timeline-content">
+                                    <div class="timeline-line"></div>
+                                </div>
+                                <div id="schedule-list" class="schedule-list"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODAL FOR ADDING EVENTS -->
+            <div id="event-modal" class="modal-overlay">
+                <div class="modal-box">
+                    <div class="modal-header" id="modal-title">Add Event</div>
+                    <form class="modal-form" id="event-form">
+                        <div class="form-group">
+                            <label for="event-title">Title</label>
+                            <input type="text" id="event-title" placeholder="Enter event title..." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="event-comments">Comments</label>
+                            <textarea id="event-comments" placeholder="Add any additional details or notes..."></textarea>
+                        </div>
+        <!--Time Inputs-->
+        <div class="form-group">
+    <label>Time Range</label>
+
+    <!-- Text inputs for precise time entry -->
+    <div style="display:flex; gap:12px; margin-bottom:12px;">
+        <div style="flex:1;">
+            <div style="font-size:11px; color:#888; margin-bottom:4px; letter-spacing:0.04em;">Start</div>
+            <input
+                type="text"
+                id="time-text-start"
+                value="00:00"
+                maxlength="5"
+                placeholder="00:00"
+                style="
+                    width:100%;
+                    padding:7px 10px;
+                    border:1px solid #ddd;
+                    border-radius:8px;
+                    font-size:14px;
+                    font-family:inherit;
+                    text-align:center;
+                    letter-spacing:0.08em;
+                    outline:none;
+                    transition:border-color 0.2s;
+                "
+                onfocus="this.style.borderColor='#667eea'"
+                onblur="this.style.borderColor='#ddd'; commitTimeText('start')"
+            >
+        </div>
+        <div style="display:flex; align-items:flex-end; padding-bottom:8px; color:#aaa; font-size:18px;">→</div>
+        <div style="flex:1;">
+            <div style="font-size:11px; color:#888; margin-bottom:4px; letter-spacing:0.04em;">End</div>
+            <input
+                type="text"
+                id="time-text-end"
+                value="23:59"
+                maxlength="5"
+                placeholder="23:59"
+                style="
+                    width:100%;
+                    padding:7px 10px;
+                    border:1px solid #ddd;
+                    border-radius:8px;
+                    font-size:14px;
+                    font-family:inherit;
+                    text-align:center;
+                    letter-spacing:0.08em;
+                    outline:none;
+                    transition:border-color 0.2s;
+                "
+                onfocus="this.style.borderColor='#667eea'"
+                onblur="this.style.borderColor='#ddd'; commitTimeText('end')"
+            >
+        </div>
+    </div>
+
+    <!-- Dual-handle range slider -->
+    <div id="dual-slider-wrap" style="position:relative; height:28px; margin: 4px 0 4px;">
+        <!-- Track background -->
+        <div style="position:absolute; top:50%; left:0; right:0; height:6px; background:#e0e0e0; border-radius:3px; transform:translateY(-50%);"></div>
+        <!-- Colored fill between handles -->
+        <div id="time-range-fill" style="position:absolute; top:50%; height:6px; background:#667eea; border-radius:3px; transform:translateY(-50%); pointer-events:none;"></div>
+        <!-- Hidden range inputs stacked on top of each other -->
+        <input type="range" id="event-time-start" min="0" max="1439" value="0"
+            style="position:absolute; width:100%; top:50%; transform:translateY(-50%); pointer-events:none; opacity:0; height:28px;">
+        <input type="range" id="event-time-end" min="0" max="1439" value="1439"
+            style="position:absolute; width:100%; top:50%; transform:translateY(-50%); pointer-events:none; opacity:0; height:28px;">
+        <!-- Custom visible thumbs -->
+        <div id="thumb-start" style="
+            position:absolute; top:50%; width:18px; height:18px;
+            background:white; border:2px solid #667eea; border-radius:50%;
+            transform:translate(-50%,-50%); cursor:grab; box-shadow:0 1px 4px rgba(0,0,0,0.18);
+            z-index:3;
+        "></div>
+        <div id="thumb-end" style="
+            position:absolute; top:50%; width:18px; height:18px;
+            background:white; border:2px solid #667eea; border-radius:50%;
+            transform:translate(-50%,-50%); cursor:grab; box-shadow:0 1px 4px rgba(0,0,0,0.18);
+            z-index:3;
+        "></div>
+    </div>
+    <!-- Min/max labels -->
+    <div style="display:flex; justify-content:space-between; font-size:11px; color:#aaa; margin-top:2px;">
+        <span>00:00</span><span>23:59</span>
+    </div>
+</div>
+                        <!-- Dropdowns for difficulty and priority -->
+                        <!-- Dropdown for difficulty -->
+                        <div class="form-row">
+                            <div class="dropdown-group">
+                                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Difficulty</label>
+                                <button type="button" class="dropdown-button" id="difficulty-btn" data-type="difficulty">
+                                    <span id="difficulty-value">Select...</span>
+                                </button>
+                                <div class="dropdown-menu" id="difficulty-menu">
+                                    <div class="dropdown-item" data-value="easy">Easy</div>
+                                    <div class="dropdown-item" data-value="medium">Medium</div>
+                                    <div class="dropdown-item" data-value="hard">Hard</div>
+                                </div>
+                            </div>
+                            <!-- Label for the priority dropdown -->
+                            <div class="dropdown-group">
+                                <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500;">Priority</label>
+                                <button type="button" class="dropdown-button" id="priority-btn" data-type="priority">
+                                    <span id="priority-value">Select...</span>
+                                </button>
+                                <div class="dropdown-menu" id="priority-menu">
+                                    <div class="dropdown-item" data-value="low">Low</div>
+                                    <div class="dropdown-item" data-value="mid">Mid</div>
+                                    <div class="dropdown-item" data-value="high">High</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-buttons">
+                            <button type="button" class="btn-cancel" id="modal-cancel">Cancel</button>
+                            <button type="submit" class="btn-save">Save Event</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+
+            <!-- TASK PROGRESS TAB - tasks with "done" checkboxes (rendered by progress.js) -->
+            <div id="task-progress" class="tab-content">
+                <div class="page-banner">
+                    <h1>Task Progress</h1>
+                    <p>Tick off finished tasks to earn points</p>
+                </div>
+                <hr>
+                <div class="pg-wrap">
+                    <div id="progress-root"></div>
+                </div>
+            </div>
+
+            <!-- LEADERBOARD TAB (rendered by leaderboard.js) -->
+            <div id="leaderboard" class="tab-content">
+                <div class="page-banner">
+                    <h1>Leaderboard</h1>
+                    <p>See how your finished tasks compare with everyone else's</p>
+                </div>
+                <hr>
+                <div class="lb-wrap">
+                    <div class="lb-head">
+                        <h2>Top students</h2>
+                        <div class="view-toggle" id="lb-period">
+                            <button type="button" class="view-btn active" data-period="week">This week</button>
+                            <button type="button" class="view-btn" data-period="all">All time</button>
+                        </div>
+                    </div>
+                    <div id="leaderboard-root"></div>
+                    <p class="lb-rules">
+                        How points work: an easy task is worth 10, medium 20 and hard 30.
+                        Medium priority multiplies that by 1.25 and high priority by 1.5.
+                        Finishing before the deadline adds 5. Unticking a task removes its points.
+                        Weeks start on Monday.
+                    </p>
+                </div>
+            </div>
+
+            <!-- TBD 2 TAB - Placeholder tab -->
+            <div id="tbd2" class="tab-content">
+                <!-- Banner header -->
+                <div class="page-banner">
+                    <h1>TBD 2</h1>
+                    <p>This feature is coming soon</p>
+                </div>
+                <hr>
+                <!-- Content -->
+                <div class="content-section">
+                    <h2>TBD 2</h2>
+                    <p>Coming soon...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ================================================
+         JAVASCRIPT - Interactive functionality
+         ================================================ -->
+    <script>
+        /* ============================================
+           TAB SWITCHING - Navigate between different pages
+           ============================================ */
+        const navItems = document.querySelectorAll('.nav-item');
+        
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // Get the tab name from data-tab attribute
+                const tabName = item.getAttribute('data-tab');
+                
+                // Hide all tab contents
+                document.querySelectorAll('.tab-content').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                
+                // Show selected tab
+                const selectedTab = document.getElementById(tabName);
+                if (selectedTab) {
+                    selectedTab.classList.add('active');
+                }
+                
+                // Remove active class from all nav items
+                navItems.forEach(i => i.classList.remove('active'));
+                
+                // Add active class to clicked item
+                item.classList.add('active');
+            });
+        });
+
+        /* ============================================
+           THEME TOGGLE - Light/Dark mode functionality
+           ============================================ */
+        const themeToggle = document.getElementById('themeToggle');
+        const toggleSwitch = themeToggle.querySelector('.toggle-switch');
+        const themeLabel = themeToggle.querySelector('span:nth-child(2)');
+
+        // Load saved theme preference
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-mode');
+            toggleSwitch.classList.add('active');
+            themeLabel.textContent = 'Dark mode';
+        }
+
+        // Handle theme toggle click
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            toggleSwitch.classList.toggle('active');
+            
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            themeLabel.textContent = isDarkMode ? 'Dark mode' : 'Light mode';
+            localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+        });
+
+    // -------------------------------------------------------------------------------
+    // SIDEBAR TOGGLE function: Opens and closes the left navigation sidebar
+    // -------------------------------------------------------------------------------
+    function toggleSidebar() {
+    const sidebar = document.getElementById('main-sidebar');
+    const isCollapsed = sidebar.classList.contains('collapsed');
+
+    if (isCollapsed) {
+    sidebar.classList.remove('collapsed');
+    sidebar.style.width = '280px';
+    document.getElementById('logo-content').style.display = 'flex';
+    document.querySelector('.logo').style.justifyContent = 'space-between';
+        document.querySelectorAll('.nav-item span:last-child, .logout-btn span:last-child').forEach(el => {
+            el.style.display = '';
+        });
+        const theme = document.querySelector('.theme-toggle');
+        if (theme) theme.style.display = 'flex';
+    } else {
+        sidebar.classList.add('collapsed');
+        sidebar.style.width = '60px';
+        document.getElementById('logo-content').style.display = 'none';
+        document.querySelector('.logo').style.justifyContent = 'center';
+        document.querySelectorAll('.nav-item span:last-child, .logout-btn span:last-child').forEach(el => {
+            el.style.display = 'none';
+        });
+        const theme = document.querySelector('.theme-toggle');
+        if (theme) theme.style.display = 'none';
+    }
+}
+    </script>
+
+
+
+
+
+
+
+<script>
+
+/* ============================================
+   TIMELINE SIZE / ZOOM SETTINGS
+   ============================================ */
+
+const timelineWrapper = document.getElementById('timeline-wrapper');
+const timelineHours = document.getElementById('timeline-hours');
+const timelineContent = document.getElementById('timeline-content');
+
+/* Height per hour */
+let hourHeight = 120;
+
+/* ============================================
+   GENERATE TIMELINE
+   ============================================ */
+
+function generateTimeline() {
+
+    timelineHours.innerHTML = '';
+    timelineContent.innerHTML = '<div class="timeline-line"></div>';
+
+    for (let hour = 0; hour < 24; hour++) {
+
+        const y = hour * hourHeight;
+
+        /* Hour labels */
+        const label = document.createElement('div');
+        label.className = 'hour-label';
+
+        const formatted =
+        hour < 10 ? `0${hour}` : `${hour}`;
+
+        label.textContent = `${formatted}:00`;
+        label.style.top = `${y}px`;
+
+        timelineHours.appendChild(label);
+    }
+
+    timelineContent.style.minHeight = `${24 * hourHeight}px`;
+    //generateTimeline();    
+
+}
+
+
+
+/* ============================================
+   MONTH PICKER DROPDOWN
+   ============================================ */
+
+const MONTH_NAMES_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let pickerYear = new Date().getFullYear();
+
+function toggleMonthPicker() {
+    const dd = document.getElementById('month-picker-dropdown');
+    const isOpen = dd.style.display !== 'none';
+    if (isOpen) {
+        dd.style.display = 'none';
+    } else {
+        pickerYear = viewYear; // sync to current view year
+        buildMonthPickerGrid();
+        dd.style.display = 'block';
+    }
+}
+
+function pickerChangeYear(delta) {
+    pickerYear += delta;
+    buildMonthPickerGrid();
+}
+
+function buildMonthPickerGrid() {
+    document.getElementById('picker-year-label').textContent = pickerYear;
+    const grid = document.getElementById('picker-month-grid');
+    grid.innerHTML = '';
+    MONTH_NAMES_SHORT.forEach((name, i) => {
+        const btn = document.createElement('button');
+        btn.textContent = name;
+        const isActive = (i === viewMonth && pickerYear === viewYear);
+        // Colors (incl. hover + dark mode) live in calendar.css (.picker-month-btn)
+        btn.className = 'picker-month-btn' + (isActive ? ' active' : '');
+        btn.addEventListener('click', () => {
+            viewYear = pickerYear;
+            viewMonth = i;
+            // Also update weekStartDate to the first Sunday of or before the 1st of that month
+            const firstOfMonth = new Date(viewYear, viewMonth, 1);
+            weekStartDate = new Date(firstOfMonth);
+            weekStartDate.setDate(weekStartDate.getDate() - weekStartDate.getDay());
+            document.getElementById('month-picker-dropdown').style.display = 'none';
+            if (typeof currentView !== 'undefined' && currentView === 'weekly') {
+                renderWeekly();
+            } else {
+                render();
+            }
+        });
+        grid.appendChild(btn);
+    });
+}
+
+// Close picker when clicking outside
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('#month-picker-btn') && !e.target.closest('#month-picker-dropdown')) {
+        const dd = document.getElementById('month-picker-dropdown');
+        if (dd) dd.style.display = 'none';
+    }
+});
+
+
+let currentView = 'monthly';
+
+function switchView(view) {
+    currentView = view;
+
+    const monthly = document.getElementById('monthly-view');
+    const weekly  = document.getElementById('weekly-view');
+    const btnM    = document.getElementById('btn-monthly');
+    const btnW    = document.getElementById('btn-weekly');
+
+    // Colors for the active/inactive buttons live in calendar.css (.view-btn.active)
+    btnM.classList.toggle('active', view === 'monthly');
+    btnW.classList.toggle('active', view === 'weekly');
+
+    if (view === 'monthly') {
+        monthly.style.display = '';
+        weekly.style.display  = 'none';
+        render();
+    } else {
+        monthly.style.display = 'none';
+        weekly.style.display  = '';
+        renderWeekly();
+    }
+}
+
+/* ============================================
+   WEEKLY VIEW RENDERER
+   ============================================ */
+
+const EVENT_COLORS_WEEKLY = [
+    '#b39ddb','#9575cd','#7c5cbf','#ce93d8',
+    '#d4b0f0','#a78bca','#8b6abf','#c9a8e8'
+];
+
+function renderWeekly() {
+    const grid = document.getElementById('week-grid');
+    grid.innerHTML = '';
+
+    /* Use the persistent weekStartDate; if a date is selected jump to its week */
+    if (selectedDate) {
+        const sel = new Date(selectedDate.y, selectedDate.m, selectedDate.d);
+        const sunday = new Date(sel);
+        sunday.setDate(sunday.getDate() - sunday.getDay());
+        // Only jump if different from current weekStartDate
+        if (sunday.toDateString() !== weekStartDate.toDateString()) {
+            weekStartDate = sunday;
+        }
+    }
+
+    /* Build 7 day columns */
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+        const d = new Date(weekStartDate);
+        d.setDate(d.getDate() + i);
+        days.push(d);
+    }
+
+    /* Update the month label to show the week range */
+    const lastDay = days[6];
+    const firstDay0 = days[0];
+    const opts = { month: 'short', day: 'numeric' };
+    const rangeLabel = firstDay0.toLocaleDateString('en-US', opts) + ' – ' +
+    lastDay.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    document.getElementById('month-label').textContent = rangeLabel;
+
+    const hours = 24;
+    const hourH = 48; /* px per hour in weekly view */
+
+    /* Helper: parse stored "HH:MM" string → decimal hours */
+    function parseTimeToHours(t) {
+        if (t === undefined || t === null) return null;
+        if (typeof t === 'number') return t;
+        const parts = String(t).split(':');
+        if (parts.length === 2) {
+            return parseInt(parts[0], 10) + parseInt(parts[1], 10) / 60;
+        }
+        return parseFloat(t) || null;
+    }
+
+    /* Wrapper — all colors live in calendar.css (.wk-*) so light/dark mode both work */
+    const wrapper = document.createElement('div');
+    wrapper.className = 'wk-wrapper';
+
+    /* Time column */
+    const timeCol = document.createElement('div');
+    timeCol.className = 'wk-time-col';
+
+    /* Time column header spacer */
+    const timeHeader = document.createElement('div');
+    timeHeader.className = 'wk-time-header';
+    timeCol.appendChild(timeHeader);
+
+    for (let h = 0; h < hours; h++) {
+        const slot = document.createElement('div');
+        slot.className = 'wk-time-slot';
+        slot.style.height = `${hourH}px`;
+        slot.textContent = `${String(h).padStart(2,'0')}:00`;
+        timeCol.appendChild(slot);
+    }
+    wrapper.appendChild(timeCol);
+
+    /* Day columns */
+    days.forEach(day => {
+        const key = dateKey(day.getFullYear(), day.getMonth(), day.getDate());
+        const isToday = day.toDateString() === new Date().toDateString();
+        const isSelected = selectedDate && selectedDate.key === key;
+
+        const col = document.createElement('div');
+        col.className = 'wk-day-col' + (isToday ? ' today' : '');
+
+        /* Day header */
+        const header = document.createElement('div');
+        header.className = 'wk-day-header' + (isToday ? ' today' : '') + (isSelected ? ' selected' : '');
+        const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+        header.innerHTML = `
+            <span class="wk-day-name">${dayNames[day.getDay()]}</span>
+            <span class="wk-day-num">${day.getDate()}</span>
+        `;
+        header.addEventListener('click', () => {
+            selectDay(day.getFullYear(), day.getMonth(), day.getDate(), key);
+        });
+        col.appendChild(header);
+
+        /* Hour slots background */
+        for (let h = 0; h < hours; h++) {
+            const slot = document.createElement('div');
+            slot.className = 'wk-slot';
+            slot.style.height = `${hourH}px`;
+            col.appendChild(slot);
+        }
+
+        /* Render events for this day (same colors as the monthly view) */
+        const dayEvents = events[key] || [];
+        dayEvents.forEach((ev, i) => {
+            const color = EVENT_COLORS[i % EVENT_COLORS.length];
+            const startH = parseTimeToHours(ev.timeStart) !== null ? parseTimeToHours(ev.timeStart) : 9;
+            const endH   = parseTimeToHours(ev.timeEnd)   !== null ? parseTimeToHours(ev.timeEnd)   : Math.min(startH + 1, 24);
+            const top    = 40 + startH * hourH;
+            const height = Math.max((endH - startH) * hourH - 4, 20);
+
+            const block = document.createElement('div');
+            block.className = 'wk-event';
+            block.style.top = `${top}px`;
+            block.style.height = `${height}px`;
+            block.style.background = color;
+            block.textContent = ev.title || 'Event';
+
+            /* Click to select the day and show event details */
+            block.addEventListener('click', () => {
+                selectedDate = { y: day.getFullYear(), m: day.getMonth(), d: day.getDate(), key };
+                render();
+            });
+
+            col.appendChild(block);
+        });
+
+        wrapper.appendChild(col);
+    });
+
+    grid.appendChild(wrapper);
+}
+
+
+
+
+
+
+
+
+
+/* ============================================
+   EVENT RENDERING
+   ============================================ */
+
+
+
+
+function renderTimeline() {
+    
+    const oldEvents = document.querySelectorAll('.timeline-event, .timeline-dot');
+    oldEvents.forEach(e => e.remove());
+
+    const key = typeof selectedDate !== 'undefined' && selectedDate
+        ? dateKey(selectedDate.y, selectedDate.m, selectedDate.d)
+        : null;
+
+    const dayEvents = key && events[key] ? events[key] : [];
+
+    const raw = v => {
+        if (typeof v === 'string' && v.includes(':')) {
+            const [h, m] = v.split(':').map(Number);
+            return h + m / 60;
+        }
+        if (typeof v === 'number') return v;
+        return 9;
+    };
+
+    /* ---- Step 1: work out each task's start/end (keep original index for its color) ---- */
+    const items = dayEvents.map((event, idx) => {
+        const start = raw(event.timeStart);
+        const end = Math.max(raw(event.timeEnd) || start + 1, start + 0.5);
+        return { event, idx, start, end };
+    }).sort((a, b) => a.start - b.start || b.end - a.end);
+
+    /* ---- Step 2: split into groups of tasks that overlap in time,
+            and give every task in a group its own column ---- */
+    let group = [];        // tasks in the current overlapping group
+    let groupEnd = -1;     // latest end time in the current group
+    const finishGroup = () => {
+        const cols = Math.max(...group.map(it => it.col)) + 1;
+        group.forEach(it => it.cols = cols);   // all tasks in a group share the same width
+        group = [];
+    };
+
+    items.forEach(it => {
+        if (group.length && it.start >= groupEnd) finishGroup();
+        // reuse the first column whose previous task has already ended
+        const colEnds = [];
+        group.forEach(g => { colEnds[g.col] = Math.max(colEnds[g.col] ?? -1, g.end); });
+        let col = colEnds.findIndex(e => e <= it.start);
+        if (col === -1) col = colEnds.length;
+        it.col = col;
+        group.push(it);
+        groupEnd = Math.max(groupEnd, it.end);
+    });
+    if (group.length) finishGroup();
+
+    /* ---- Step 3: draw the cards side by side ---- */
+    const LEFT = 35, RIGHT = 16, GAP = 6;   // px, matches .timeline-event left/right in timeline.css
+    const dotTops = new Set();
+
+    items.forEach(({ event, idx, start, end, col, cols }) => {
+
+        const duration = end - start;
+
+        const top = start * hourHeight;
+        const height = duration * hourHeight;
+
+        const color = EVENT_COLORS[idx % EVENT_COLORS.length];
+
+        // only one dot per start time (avoids stacked dots for tasks starting together)
+        const dot = document.createElement('div');
+        dot.className = 'timeline-dot';
+        dot.style.top = `${top}px`;
+        dot.style.borderColor = color;
+        if (dotTops.has(top)) dot.style.display = 'none';
+        dotTops.add(top);
+
+        const card = document.createElement('div');
+        card.className = 'timeline-event' + (cols >= 3 ? ' compact' : '');
+        card.style.top = `${top - 10}px`;
+        card.style.height = `${Math.max(height - 16, 28)}px`;
+        card.style.borderLeft = `3px solid ${color}`;
+
+        // width = (available width / number of columns) minus a small gap
+        const avail = `(100% - ${LEFT + RIGHT}px)`;
+        card.style.left  = `calc(${LEFT}px + ${avail} * ${col / cols})`;
+        card.style.width = `calc(${avail} / ${cols} - ${cols > 1 ? GAP : 0}px)`;
+        card.style.right = 'auto';
+        card.title = `${event.title || 'Untitled'}`;
+
+        const fmt = h => {
+            const hrs = Math.floor(h);
+            const mins = Math.round((h - hrs) * 60);
+            return `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}`;
+        };
+
+        // Daily schedule bar that adjusts itself depending on the selected time
+        card.innerHTML = `
+            <div class="timeline-event-title">${escapeHtml(event.title || 'Untitled')}</div>
+            <div class="timeline-event-detail">⏰ ${fmt(start)} – ${fmt(end)}</div>
+            ${event.comments ? `<div class="timeline-event-detail">📝 ${escapeHtml(event.comments)}</div>` : ''}
+            ${event.difficulty ? `<div class="timeline-tip">Diff: ${escapeHtml(event.difficulty)}</div>` : ''}
+        `;
+
+        timelineContent.appendChild(dot);
+        timelineContent.appendChild(card);
+    });
+}                                    
+
+
+
+/* ============================================
+   SCROLL TO ZOOM / ELONGATE
+   ============================================ */
+
+timelineWrapper.addEventListener('wheel', (e) => {
+
+    if (e.ctrlKey) {
+
+        e.preventDefault();
+
+        if (e.deltaY < 0) {
+            hourHeight += 10;
+        } else {
+            hourHeight -= 10;
+        }
+
+        hourHeight = Math.max(60, Math.min(hourHeight, 240));
+
+        generateTimeline();
+        renderTimeline();   // redraw tasks (generateTimeline clears them)
+    }
+
+}, { passive: false });
+
+/* Initial render */
+generateTimeline();
+
+
+
+</script>
+
+<!--Slider script: dual-handle with minute precision + text field sync-->
+<script>
+(function() {
+  const MAX_MINS = 1439; // 23*60+59
+
+  // ── helpers ──────────────────────────────────────────────
+  function minsToStr(m) {
+    return String(Math.floor(m / 60)).padStart(2,'0') + ':' + String(m % 60).padStart(2,'0');
+  }
+
+  function strToMins(s) {
+    const parts = s.split(':');
+    if (parts.length !== 2) return null;
+    const h = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10);
+    if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
+    return h * 60 + m;
+  }
+
+  // ── state ─────────────────────────────────────────────────
+  let startMins = 0;
+  let endMins   = MAX_MINS;
+
+  // ── DOM refs ──────────────────────────────────────────────
+  const wrap        = document.getElementById('dual-slider-wrap');
+  const thumbStart  = document.getElementById('thumb-start');
+  const thumbEnd    = document.getElementById('thumb-end');
+  const fill        = document.getElementById('time-range-fill');
+  const inputStart  = document.getElementById('event-time-start'); // hidden range
+  const inputEnd    = document.getElementById('event-time-end');
+  const textStart   = document.getElementById('time-text-start');
+  const textEnd     = document.getElementById('time-text-end');
+
+  // ── update visuals from state ─────────────────────────────
+  function updateUI() {
+    const pctS = startMins / MAX_MINS * 100;
+    const pctE = endMins   / MAX_MINS * 100;
+
+    thumbStart.style.left = pctS + '%';
+    thumbEnd.style.left   = pctE + '%';
+    fill.style.left  = pctS + '%';
+    fill.style.width = (pctE - pctS) + '%';
+
+    // sync text fields
+    textStart.value = minsToStr(startMins);
+    textEnd.value   = minsToStr(endMins);
+
+    // keep hidden range inputs updated (used by saveEventFromModal)
+    inputStart.value = startMins;
+    inputEnd.value   = endMins;
+  }
+
+  // ── drag logic ────────────────────────────────────────────
+  function makeDraggable(thumb, which) {
+    thumb.addEventListener('mousedown', startDrag);
+    thumb.addEventListener('touchstart', startDrag, { passive: true });
+
+    function startDrag(e) {
+      e.preventDefault && e.preventDefault();
+      thumb.style.cursor = 'grabbing';
+
+      const onMove = (ev) => {
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const rect = wrap.getBoundingClientRect();
+        let pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        let mins = Math.round(pct * MAX_MINS);
+
+        if (which === 'start') {
+          startMins = Math.min(mins, endMins - 1);
+        } else {
+          endMins = Math.max(mins, startMins + 1);
+        }
+        updateUI();
+      };
+
+      const onUp = () => {
+        thumb.style.cursor = 'grab';
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+        document.removeEventListener('touchmove', onMove);
+        document.removeEventListener('touchend', onUp);
+      };
+
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+      document.addEventListener('touchmove', onMove);
+      document.addEventListener('touchend', onUp);
+    }
+  }
+
+  makeDraggable(thumbStart, 'start');
+  makeDraggable(thumbEnd,   'end');
+
+  // ── text field → state ────────────────────────────────────
+  window.commitTimeText = function(which) {
+    if (which === 'start') {
+      const val = strToMins(textStart.value);
+      if (val !== null) {
+        startMins = Math.min(val, endMins - 1);
+      }
+    } else {
+      const val = strToMins(textEnd.value);
+      if (val !== null) {
+        endMins = Math.max(val, startMins + 1);
+      }
+    }
+    updateUI();
+  };
+
+  // Live formatting: auto-insert colon after 2 digits
+  function liveFormat(input) {
+    input.addEventListener('input', () => {
+      let v = input.value.replace(/[^0-9]/g,'');
+      if (v.length > 2) v = v.slice(0,2) + ':' + v.slice(2,4);
+      input.value = v;
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); commitTimeText(input === textStart ? 'start' : 'end'); }
+    });
+  }
+
+  liveFormat(textStart);
+  liveFormat(textEnd);
+
+  // ── expose a reset function for modal open ─────────────────
+  window.updateTimeSlider = function() {
+    startMins = 0;
+    endMins   = MAX_MINS;
+    updateUI();
+  };
+
+  // ── initial render ─────────────────────────────────────────
+  updateUI();
+})();
+</script>
+
+
+    <!-- Данные из Django (json_script экранирует </script> и прочее) -->
+    {{ tasks_data|json_script:"django-tasks" }}
+    {{ stats|json_script:"django-stats" }}
+
+    <!-- Порядок важен: сначала общие помощники, потом календарь, потом остальное -->
+    <script src="{% static 'planner/js/tasks_api.js' %}"></script>
+    <script src="{% static 'planner/js/calendar.js' %}"></script>
+    <script src="{% static 'planner/js/modal.js' %}"></script>
+    <script src="{% static 'planner/js/progress.js' %}"></script>
+    <script src="{% static 'planner/js/leaderboard.js' %}"></script>
+
+    <button class="floating-add-btn" onclick="openEventModal()">+</button>
+</body>
+</html>
