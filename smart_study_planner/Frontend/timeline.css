@@ -290,3 +290,47 @@ body.dark-mode .floating-add-btn {
     background: #222;
     color: white;
 }
+
+/* ============================================
+   SIDE-BY-SIDE TASKS - cards shrink when several
+   tasks overlap, so their content must fit too
+   ============================================ */
+.timeline-event {
+    box-sizing: border-box;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.timeline-event-title,
+.timeline-event-detail,
+.timeline-tip {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.timeline-event:hover {
+    z-index: 3;
+}
+
+/* 3+ overlapping tasks: tighter padding and smaller text */
+.timeline-event.compact {
+    padding: 8px;
+    border-radius: 10px;
+}
+
+.timeline-event.compact .timeline-event-title {
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.timeline-event.compact .timeline-event-detail {
+    font-size: 10px;
+    margin-bottom: 3px;
+}
+
+.timeline-event.compact .timeline-tip {
+    margin-top: 4px;
+    padding: 4px 6px;
+    font-size: 10px;
+}

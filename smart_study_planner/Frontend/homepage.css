@@ -1,0 +1,23 @@
+.home-box {
+    background: #f9f9f9;
+    border-radius: 12px;
+    padding: 30px;
+    margin: 0 40px 40px 40px;
+}
+
+body.dark-mode .home-box {
+    background: #1a1a1a;
+}
+
+.home-box h2 {
+    color: #333;
+    margin-bottom: 10px;
+}
+
+body.dark-mode .home-box h2 {
+    color: #e0e0e0;
+}
+
+.home-box p {
+    color: #666;
+}

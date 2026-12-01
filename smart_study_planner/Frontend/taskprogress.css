@@ -1,0 +1,384 @@
+/* ============================================
+   TASK PROGRESS TAB
+   Same palette as the calendar:
+   taupe #9d8a7c (controls) · blue #667eea (today / due today)
+   light #fff/#f4f6fb/#e3e6ea
+   dark #16231c / #203229 / #2e4438
+   ============================================ */
+
+.tp-container {
+    margin: 0 40px 40px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ---------- Summary cards ---------- */
+.tp-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(220px, 1.4fr)) repeat(4, minmax(110px, 1fr));
+    gap: 14px;
+}
+
+@media (max-width: 1200px) {
+    .tp-summary { grid-template-columns: repeat(2, 1fr); }
+}
+
+.tp-card {
+    background: #ffffff;
+    border: 1px solid #e3e6ea;
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+    color: #333;
+}
+
+.tp-card-label {
+    font-size: 13px;
+    color: #888;
+    font-weight: 600;
+}
+
+.tp-card-value {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 2px;
+}
+
+.tp-card-sub {
+    font-size: 12px;
+    color: #999;
+}
+
+/* Progress ring */
+.tp-ring-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.tp-ring {
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+    transform: rotate(-90deg);   /* start the ring at 12 o'clock */
+}
+
+.tp-ring-track,
+.tp-ring-fill {
+    fill: none;
+    stroke-width: 8;
+}
+
+.tp-ring-track { stroke: #e3e6ea; }
+
+.tp-ring-fill {
+    stroke: #9d8a7c;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.5s ease;
+}
+
+.tp-ring-text {
+    transform: rotate(90deg);
+    transform-origin: 40px 40px;
+    font-size: 16px;
+    font-weight: 700;
+    fill: currentColor;
+}
+
+/* Counters */
+.tp-counter {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-top: 4px solid #667eea;
+}
+
+.tp-counter-value {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.tp-counter.overdue   { border-top-color: #D4537E; }
+.tp-counter.due       { border-top-color: #667eea; }
+.tp-counter.upcoming  { border-top-color: #BA7517; }
+.tp-counter.completed { border-top-color: #1D9E75; }
+
+/* ---------- Filter bar ---------- */
+.tp-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tp-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: #f6f3ee;
+    border: 1px solid #ddd5cb;
+}
+
+.tp-chip {
+    padding: 6px 14px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: #7a6a5e;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.tp-chip:hover { background: rgba(157, 138, 124, 0.18); }
+
+.tp-chip.active {
+    background: #9d8a7c;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(157, 138, 124, 0.35);
+}
+
+.tp-selects {
+    display: flex;
+    gap: 10px;
+}
+
+.tp-selects select {
+    padding: 7px 12px;
+    border-radius: 9px;
+    border: 1px solid #e3e6ea;
+    background: #ffffff;
+    color: #333;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+/* ---------- Task list ---------- */
+.tp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.tp-group-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tp-group-count {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 1px 9px;
+    border-radius: 10px;
+    background: #e9e2d8;
+    color: #7a6a5e;
+}
+
+.tp-group-overdue .tp-group-title { color: #D4537E; }
+
+.tp-task {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid #e3e6ea;
+    border-left: 4px solid #c9cfda;   /* colored by priority below */
+    color: #333;
+    transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.tp-task:hover { transform: translateX(3px); }
+
+.tp-task.prio-high { border-left-color: #D4537E; }
+.tp-task.prio-mid  { border-left-color: #BA7517; }
+.tp-task.prio-low  { border-left-color: #1D9E75; }
+
+.tp-task.overdue { background: #fdf3f6; }
+
+.tp-check {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    accent-color: #667eea;
+    cursor: pointer;
+}
+
+.tp-task-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.tp-task-title {
+    font-size: 15px;
+    font-weight: 600;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.tp-task-meta {
+    font-size: 12px;
+    color: #888;
+    margin-top: 2px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.tp-task.done .tp-task-title {
+    text-decoration: line-through;
+    color: #999;
+}
+
+.tp-task.done { opacity: 0.7; }
+
+.tp-task-tags {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.tp-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 10px;
+    background: #f4f6fb;
+    color: #666;
+    white-space: nowrap;
+}
+
+.tp-pill.prio-high { background: rgba(212, 83, 126, 0.15); color: #D4537E; }
+.tp-pill.prio-mid  { background: rgba(186, 117, 23, 0.15); color: #BA7517; }
+.tp-pill.prio-low  { background: rgba(29, 158, 117, 0.15); color: #1D9E75; }
+
+.tp-open {
+    border: none;
+    background: transparent;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.tp-open:hover { background: rgba(157, 138, 124, 0.18); }
+
+.tp-empty {
+    text-align: center;
+    color: #999;
+    padding: 40px 20px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px dashed #d5dae2;
+}
+
+.tp-empty-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+/* ============================================
+   DARK MODE
+   ============================================ */
+body.dark-mode .tp-card,
+body.dark-mode .tp-task,
+body.dark-mode .tp-empty {
+    background: #16231c;
+    border-color: #2e4438;
+    color: #e0e0e0;
+    box-shadow: none;
+}
+
+body.dark-mode .tp-task.prio-high { border-left-color: #D4537E; }
+body.dark-mode .tp-task.prio-mid  { border-left-color: #BA7517; }
+body.dark-mode .tp-task.prio-low  { border-left-color: #1D9E75; }
+body.dark-mode .tp-task.prio-none { border-left-color: #3a5246; }
+
+body.dark-mode .tp-counter.overdue   { border-top-color: #D4537E; }
+body.dark-mode .tp-counter.due       { border-top-color: #667eea; }
+body.dark-mode .tp-counter.upcoming  { border-top-color: #BA7517; }
+body.dark-mode .tp-counter.completed { border-top-color: #1D9E75; }
+
+body.dark-mode .tp-task:hover   { background: #203229; }
+body.dark-mode .tp-task.overdue { background: #2a1f25; }
+
+body.dark-mode .tp-card-label,
+body.dark-mode .tp-card-sub,
+body.dark-mode .tp-task-meta { color: #7d8f85; }
+
+body.dark-mode .tp-ring-track { stroke: #2e4438; }
+
+body.dark-mode .tp-chips {
+    background: #16231c;
+    border-color: #2e4438;
+}
+
+body.dark-mode .tp-chip { color: #c9bbb0; }
+body.dark-mode .tp-chip:hover { background: #203229; }
+body.dark-mode .tp-chip.active { background: #9d8a7c; color: #ffffff; }
+
+body.dark-mode .tp-selects select {
+    background: #16231c;
+    border-color: #2e4438;
+    color: #e0e0e0;
+}
+
+body.dark-mode .tp-group-count {
+    background: #203229;
+    color: #c9bbb0;
+}
+
+body.dark-mode .tp-pill {
+    background: #203229;
+    color: #b5c2ba;
+}
+
+body.dark-mode .tp-pill.prio-high { background: rgba(212, 83, 126, 0.18); color: #e78aa9; }
+body.dark-mode .tp-pill.prio-mid  { background: rgba(186, 117, 23, 0.2);  color: #e0a650; }
+body.dark-mode .tp-pill.prio-low  { background: rgba(29, 158, 117, 0.2);  color: #4fc89f; }
+
+body.dark-mode .tp-task.done .tp-task-title { color: #6b7c72; }
+
+/* ============================================
+   "DONE" LOOK IN THE CALENDAR VIEWS
+   (classes added by calendartest.js / calendartest.html)
+   ============================================ */
+.event-item.done .event-title-text {
+    text-decoration: line-through;
+    opacity: 0.6;
+}
+
+.event-check {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: #667eea;
+    cursor: pointer;
+}
+
+.month-tag.done,
+.wk-event.done,
+.timeline-event.done {
+    opacity: 0.5;
+}
+
+.month-tag.done,
+.wk-event.done,
+.timeline-event.done .timeline-event-title {
+    text-decoration: line-through;
+}

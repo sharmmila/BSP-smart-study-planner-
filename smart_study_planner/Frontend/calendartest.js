@@ -94,9 +94,6 @@ function render() {
     const cell = document.createElement('div');
     cell.className = 'day-cell other-month';
     cell.style.cssText = `
-        height: 70px;
-        min-height: 70px;
-        max-height: 70px;
         overflow: hidden;
         position: relative;
         padding: 4px;
@@ -120,14 +117,16 @@ function render() {
     cell.addEventListener('click', () => {
         clearTimeout(clickTimer);
         clickTimer = setTimeout(() => {
-            selectedDate = { y: viewYear, m: viewMonth, d, key };
+            viewYear = prevYear;
+            viewMonth = prevMonth;
+            selectedDate = { y: prevYear, m: prevMonth, d: prevDay, key: prevKey };
             render();
         }, 200);
     });
 
     cell.addEventListener('dblclick', () => {
         clearTimeout(clickTimer);
-        selectDay(viewYear, viewMonth, d, key);
+        selectDay(prevYear, prevMonth, prevDay, prevKey);
     });
     grid.appendChild(cell);
   }
@@ -153,9 +152,6 @@ for (let d = 1; d <= daysInMonth; d++) {
     cell.className = cls;
     cell.style.cssText = '';
     cell.style.cssText = `
-        height: 70px;
-        min-height: 70px;
-        max-height: 70px;
         overflow: hidden;
         position: relative;
         padding: 4px;
@@ -210,6 +206,7 @@ for (let d = 1; d <= daysInMonth; d++) {
           line-height: 1.2;
       `;
           tag.textContent = ev.title || ev;
+          tag.className = 'month-tag' + (ev.done ? ' done' : '');
         tagsWrapper.appendChild(tag);
     });
 
@@ -239,9 +236,6 @@ for (let d = 1; d <= daysInMonth; d++) {
     const cell = document.createElement('div');
     cell.className = 'day-cell other-month';
     cell.style.cssText = `
-        height: 70px;
-        min-height: 70px;
-        max-height: 70px;
         overflow: hidden;
         position: relative;
         padding: 4px;
@@ -346,8 +340,16 @@ function renderEvents() {
     evts.forEach((ev, i) => {
       // Create the main event item container
       const el = document.createElement('div');
-      el.className = 'event-item';
- 
+      el.className = 'event-item' + (ev.done ? ' done' : '');
+
+      // Checkbox to mark the task as done (toggleTaskDone is in taskprogress.js)
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.className = 'event-check';
+      check.checked = !!ev.done;
+      check.title = ev.done ? 'Mark as not done' : 'Mark as done';
+      check.addEventListener('change', () => toggleTaskDone(selectedDate.key, i));
+
       // Create the colored dot (different color for each event)
       const dot = document.createElement('div');
       dot.className = 'event-dot';
@@ -364,6 +366,7 @@ function renderEvents() {
       const eventTitle = ev.title || 'Untitled';
       const eventComments = ev.comments ? ` - ${ev.comments}` : '';
       titleSpan.textContent = eventTitle + eventComments;
+      titleSpan.className = 'event-title-text';
       titleSpan.style.fontWeight = '500';
       textContainer.appendChild(titleSpan);
       
@@ -400,6 +403,7 @@ function renderEvents() {
         // Re-render to update the displayed calendar
         render();
       });
+      el.appendChild(check);
       el.appendChild(dot);
       el.appendChild(textContainer);
       el.appendChild(del);
@@ -512,7 +516,17 @@ function updateScheduleSidebar() {
   }).join('');
 }
 
-// "Add" button
+// "Add" button: adds a quick event (title only) to the selected date
+function addEvent() {
+  const input = document.getElementById('event-input');
+  const title = input.value.trim();
+  if (!title || !selectedDate) return;
+  if (!events[selectedDate.key]) events[selectedDate.key] = [];
+  events[selectedDate.key].push({ title });
+  input.value = '';
+  render();
+}
+
 document.getElementById('add-btn').addEventListener('click', addEvent);
 
 // "Enter" key in event input

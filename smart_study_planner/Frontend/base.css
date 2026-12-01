@@ -12,7 +12,7 @@
    ============================================ */
 body {
     font-family: 'Playfair Display', serif;
-    background: #eefff0;
+    background: #ffffff;
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -34,8 +34,8 @@ body.dark-mode {
    ============================================ */
 .page-banner {
     position: relative;
-    color: white;
-    padding: 30px 40px 50px 40px;
+    color: #373534dc;
+    padding: 70px 40px 30px 40px;   /* was 30px 40px 50px 40px */
     flex-shrink: 0;
     margin-bottom: 0px;
 }
@@ -45,8 +45,8 @@ body.dark-mode {
     position: absolute;
     inset: 0;
     background: url('download2.jpg') center/cover;
-    -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
-    mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent 90%);
+mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.625) 40%, transparent 90%);
     z-index: 0;
 }
 
@@ -61,19 +61,60 @@ body.dark-mode {
     font-size: 28px;
     font-weight: 600;
     margin-bottom: 8px;
+    color: #373534;    /* heading only */
 }
 
 .page-banner p {
     font-size: 14px;
     opacity: 0.9;
+    display: block;               
+    text-align: left;
+    padding: 1px 4px;
+    background: #9d8a7c83;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(4px);
 }
 
 .tab-content hr {
     border: none;
     height: 1px;
     background: #7e7e7e;
-    margin: 0 40px 20px 40px;
+    margin: 20px 40px 20px 40px;   /* was 0 40px 20px 40px; first number is the gap above the line */
 }
+
+.section-label {
+    margin: 0 40px 12px 40px;
+    padding: 1px 2px;
+    display: block;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+    color: #3d5f50;
+    background: rgba(0, 0, 0, 0);
+    border: 1px solid rgba(0, 0, 0, 0);
+    white-space: nowrap;    /* never wraps to a second line */
+    overflow: hidden;
+    text-overflow: hidden;
+}
+
+body.dark-mode .section-label {
+    color: #e0e0e0;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+
+
+.section-label::before {
+    content: ". ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊. ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊. ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊. ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊. ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊. ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊. ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊. ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊. ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊. ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊. ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊. ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊. ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊. ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊. ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊. ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊. ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊. ݁𓂃 ࣪˖ ཐིཋྀ ࣪˖ ݁𓂃. ݁₊";
+    color: #9D8A7C; 
+}
+
+
+.banner-divider {
+    height: 1px;
+    background: #9D8A7C;
+    margin: 20px 40px 6px 40px;    /* top, right, bottom, left; the bottom 6px is the gap above the box */}
 
 /* ============================================
    CONTENT SECTION - Homepage content card
@@ -131,7 +172,7 @@ body.dark-mode .content-section p {
    ============================================ */
 .main-content {
     flex: 1;
-    background: #e8ede2;
+    background: #ede9e2;
     color: #333;
     padding: 0;
     overflow-y: auto;
