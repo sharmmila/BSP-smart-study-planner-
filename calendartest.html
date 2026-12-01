@@ -10,14 +10,14 @@
     <link rel="stylesheet" href="modal.css">
     <link rel="stylesheet" href="timeline.css">
     <link rel="stylesheet" href="homepage.css">
-    
+    <link rel="stylesheet" href="taskprogress.css">
 </head>
 <body style="background: #b8bcb9;">
     <div class="container" style="padding: 2px; gap: 2px;">
         <!-- ================================================
              SIDEBAR SECTION - Left navigation panel
              ================================================ -->
-        <aside class="sidebar" id="main-sidebar" ">
+        <aside class="sidebar" id="main-sidebar">
             <!-- Logo and user info -->
             <div class="logo" style="justify-content: space-between;">
                 <div id="logo-content" style="display:flex; align-items:center; gap:10px;">
@@ -107,7 +107,7 @@
                 <div style="display: flex; flex-direction: column; height: 100%;">
 
                     <!-- Banner at top, full width -->
-                    <div class="page-banner"">
+                    <div class="page-banner">
                         <h1>⟢ Calendar</h1>
                         <p>"Plan your schedule and track important dates"</p>
                     </div>  
@@ -118,43 +118,17 @@
 
                     <!-- View Toggle -->
                     <div style="display: flex; align-items: center; gap: 8px; padding: 12px 16px 0;">
-                        <div id="view-toggle" style="
-                            display: flex;
-                            background: #ede9f6;
-                            border-radius: 12px;
-                            padding: 4px;
-                            gap: 4px;
-                        ">
-                            <button id="btn-monthly" onclick="switchView('monthly')" style="
-                                padding: 6px 20px;
-                                border-radius: 9px;
-                                border: none;
-                                cursor: pointer;
-                                font-size: 13px;
-                                font-weight: 600;
-                                background: #7c5cbf;
-                                color: white;
-                                transition: all 0.2s;
-                            ">Monthly</button>
-                            <button id="btn-weekly" onclick="switchView('weekly')" style="
-                                padding: 6px 20px;
-                                border-radius: 9px;
-                                border: none;
-                                cursor: pointer;
-                                font-size: 13px;
-                                font-weight: 600;
-                                background: transparent;
-                                color: #7c5cbf;
-                                transition: all 0.2s;
-                            ">Weekly</button>
+                        <div id="view-toggle" class="view-toggle">
+                            <button id="btn-monthly" class="view-btn active" onclick="switchView('monthly')">Monthly</button>
+                            <button id="btn-weekly" class="view-btn" onclick="switchView('weekly')">Weekly</button>
                         </div>
                     </div>
                     <!-- Calendar + Schedule side by side below banner -->
                     <div style="display: flex; gap: 0px; flex: 1; min-height: 0;">
 
                         <!-- Left side - Calendar -->
-                        <div style="flex: 1; padding: 16px; overflow: auto;">
-                            <div style="background: white; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); padding: 20px; min-height: 100%; box-sizing: border-box;">
+                        <div class="calendar-column">
+                            <div class="calendar-card">
 
                                 <!-- Calendar header with navigation buttons -->
                                 <div class="calendar-header">
@@ -164,32 +138,12 @@
                                     <button id="today-btn">Today</button>
                                     <!-- Month/Year picker dropdown -->
                                     <div style="position:relative; display:inline-block;">
-                                        <button id="month-picker-btn" onclick="toggleMonthPicker()" style="
-                                            padding: 6px 12px;
-                                            border-radius: 8px;
-                                            border: 1px solid #ddd;
-                                            background: white;
-                                            cursor: pointer;
-                                            font-size: 13px;
-                                            color: #555;
-                                        ">📅 Jump to…</button>
-                                        <div id="month-picker-dropdown" style="
-                                            display: none;
-                                            position: absolute;
-                                            top: calc(100% + 6px);
-                                            left: 0;
-                                            background: white;
-                                            border: 1px solid #ddd;
-                                            border-radius: 12px;
-                                            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-                                            padding: 12px;
-                                            z-index: 200;
-                                            min-width: 220px;
-                                        ">
+                                        <button id="month-picker-btn" onclick="toggleMonthPicker()">📅 Jump to…</button>
+                                        <div id="month-picker-dropdown" class="month-picker-dropdown" style="display: none;">
                                             <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                                <button onclick="pickerChangeYear(-1)" style="border:none;background:transparent;cursor:pointer;font-size:16px;color:#555;">‹</button>
+                                                <button class="picker-arrow" onclick="pickerChangeYear(-1)">‹</button>
                                                 <span id="picker-year-label" style="flex:1;text-align:center;font-weight:600;font-size:14px;"></span>
-                                                <button onclick="pickerChangeYear(1)" style="border:none;background:transparent;cursor:pointer;font-size:16px;color:#555;">›</button>
+                                                <button class="picker-arrow" onclick="pickerChangeYear(1)">›</button>
                                             </div>
                                             <div id="picker-month-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;"></div>
                                         </div>
@@ -385,10 +339,39 @@
 
                 <p class="section-label"></p>
 
-                <!-- Content -->
-                <div class="content-section">
-                    <h2>Task Progress</h2>
-                    <p>Your tasks will appear here</p>
+                <!-- Content (filled in by taskprogress.js, styled by taskprogress.css) -->
+                <div class="tp-container">
+                    <!-- Progress rings + counters -->
+                    <div id="tp-summary" class="tp-summary"></div>
+
+                    <!-- Filters -->
+                    <div class="tp-filters">
+                        <div class="tp-chips">
+                            <button class="tp-chip active" data-status="all">All</button>
+                            <button class="tp-chip" data-status="overdue">Overdue</button>
+                            <button class="tp-chip" data-status="today">Today</button>
+                            <button class="tp-chip" data-status="week">This week</button>
+                            <button class="tp-chip" data-status="later">Later</button>
+                            <button class="tp-chip" data-status="completed">Completed</button>
+                        </div>
+                        <div class="tp-selects">
+                            <select id="tp-filter-priority" title="Filter by priority">
+                                <option value="all">All priorities</option>
+                                <option value="high">High priority</option>
+                                <option value="mid">Mid priority</option>
+                                <option value="low">Low priority</option>
+                            </select>
+                            <select id="tp-filter-difficulty" title="Filter by difficulty">
+                                <option value="all">All difficulties</option>
+                                <option value="easy">Easy</option>
+                                <option value="medium">Medium</option>
+                                <option value="hard">Hard</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Grouped task list -->
+                    <div id="tp-list" class="tp-list"></div>
                 </div>
             </div>
 
@@ -609,19 +592,8 @@ function buildMonthPickerGrid() {
         const btn = document.createElement('button');
         btn.textContent = name;
         const isActive = (i === viewMonth && pickerYear === viewYear);
-        btn.style.cssText = `
-            padding: 7px 4px;
-            border-radius: 8px;
-            border: none;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: 600;
-            background: ${isActive ? '#7c5cbf' : '#f0ecfa'};
-            color: ${isActive ? 'white' : '#555'};
-            transition: background 0.15s;
-        `;
-        btn.addEventListener('mouseenter', () => { if (!isActive) btn.style.background = '#ddd5f7'; });
-        btn.addEventListener('mouseleave', () => { if (!isActive) btn.style.background = '#f0ecfa'; });
+        // Colors (incl. hover + dark mode) live in calendar.css (.picker-month-btn)
+        btn.className = 'picker-month-btn' + (isActive ? ' active' : '');
         btn.addEventListener('click', () => {
             viewYear = pickerYear;
             viewMonth = i;
@@ -659,21 +631,17 @@ function switchView(view) {
     const btnM    = document.getElementById('btn-monthly');
     const btnW    = document.getElementById('btn-weekly');
 
+    // Colors for the active/inactive buttons live in calendar.css (.view-btn.active)
+    btnM.classList.toggle('active', view === 'monthly');
+    btnW.classList.toggle('active', view === 'weekly');
+
     if (view === 'monthly') {
         monthly.style.display = '';
         weekly.style.display  = 'none';
-        btnM.style.background = '#7c5cbf';
-        btnM.style.color      = 'white';
-        btnW.style.background = 'transparent';
-        btnW.style.color      = '#7c5cbf';
         render();
     } else {
         monthly.style.display = 'none';
         weekly.style.display  = '';
-        btnW.style.background = '#7c5cbf';
-        btnW.style.color      = 'white';
-        btnM.style.background = 'transparent';
-        btnM.style.color      = '#7c5cbf';
         renderWeekly();
     }
 }
@@ -732,41 +700,23 @@ function renderWeekly() {
         return parseFloat(t) || null;
     }
 
-    /* Wrapper */
+    /* Wrapper — all colors live in calendar.css (.wk-*) so light/dark mode both work */
     const wrapper = document.createElement('div');
-    wrapper.style.cssText = `
-        display: flex;
-        border-radius: 12px;
-        overflow: hidden;
-        border: 1px solid #ede9f6;
-        font-size: 12px;
-    `;
+    wrapper.className = 'wk-wrapper';
 
     /* Time column */
     const timeCol = document.createElement('div');
-    timeCol.style.cssText = `
-        width: 48px;
-        flex-shrink: 0;
-        border-right: 1px solid #ede9f6;
-    `;
+    timeCol.className = 'wk-time-col';
 
     /* Time column header spacer */
     const timeHeader = document.createElement('div');
-    timeHeader.style.cssText = `height: 40px; border-bottom: 1px solid #ede9f6;`;
+    timeHeader.className = 'wk-time-header';
     timeCol.appendChild(timeHeader);
 
     for (let h = 0; h < hours; h++) {
         const slot = document.createElement('div');
-        slot.style.cssText = `
-            height: ${hourH}px;
-            display: flex;
-            align-items: flex-start;
-            justify-content: center;
-            padding-top: 4px;
-            color: #999;
-            font-size: 11px;
-            border-bottom: 1px solid #f5f0ff;
-        `;
+        slot.className = 'wk-time-slot';
+        slot.style.height = `${hourH}px`;
         slot.textContent = `${String(h).padStart(2,'0')}:00`;
         timeCol.appendChild(slot);
     }
@@ -776,34 +726,18 @@ function renderWeekly() {
     days.forEach(day => {
         const key = dateKey(day.getFullYear(), day.getMonth(), day.getDate());
         const isToday = day.toDateString() === new Date().toDateString();
+        const isSelected = selectedDate && selectedDate.key === key;
 
         const col = document.createElement('div');
-        col.style.cssText = `
-            flex: 1;
-            border-right: 1px solid #ede9f6;
-            position: relative;
-            min-width: 80px;
-        `;
+        col.className = 'wk-day-col' + (isToday ? ' today' : '');
 
         /* Day header */
         const header = document.createElement('div');
-        header.style.cssText = `
-            height: 40px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            border-bottom: 1px solid #ede9f6;
-            background: ${isToday ? '#7c5cbf' : '#faf8ff'};
-            color: ${isToday ? 'white' : '#555'};
-            font-weight: 600;
-            cursor: pointer;
-            gap: 1px;
-        `;
+        header.className = 'wk-day-header' + (isToday ? ' today' : '') + (isSelected ? ' selected' : '');
         const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
         header.innerHTML = `
-            <span style="font-size:10px;">${dayNames[day.getDay()]}</span>
-            <span style="font-size:14px;">${day.getDate()}</span>
+            <span class="wk-day-name">${dayNames[day.getDay()]}</span>
+            <span class="wk-day-num">${day.getDate()}</span>
         `;
         header.addEventListener('click', () => {
             selectDay(day.getFullYear(), day.getMonth(), day.getDate(), key);
@@ -813,40 +747,25 @@ function renderWeekly() {
         /* Hour slots background */
         for (let h = 0; h < hours; h++) {
             const slot = document.createElement('div');
-            slot.style.cssText = `
-                height: ${hourH}px;
-                border-bottom: 1px solid #f5f0ff;
-                box-sizing: border-box;
-            `;
+            slot.className = 'wk-slot';
+            slot.style.height = `${hourH}px`;
             col.appendChild(slot);
         }
 
-        /* Render events for this day */
+        /* Render events for this day (same colors as the monthly view) */
         const dayEvents = events[key] || [];
         dayEvents.forEach((ev, i) => {
-            const color = EVENT_COLORS_WEEKLY[i % EVENT_COLORS_WEEKLY.length];
+            const color = EVENT_COLORS[i % EVENT_COLORS.length];
             const startH = parseTimeToHours(ev.timeStart) !== null ? parseTimeToHours(ev.timeStart) : 9;
             const endH   = parseTimeToHours(ev.timeEnd)   !== null ? parseTimeToHours(ev.timeEnd)   : Math.min(startH + 1, 24);
             const top    = 40 + startH * hourH;
             const height = Math.max((endH - startH) * hourH - 4, 20);
 
             const block = document.createElement('div');
-            block.style.cssText = `
-                position: absolute;
-                top: ${top}px;
-                left: 2px;
-                right: 2px;
-                height: ${height}px;
-                background: ${color};
-                border-radius: 6px;
-                padding: 3px 5px;
-                font-size: 11px;
-                color: white;
-                font-weight: 500;
-                overflow: hidden;
-                cursor: pointer;
-                z-index: 1;
-            `;
+            block.className = 'wk-event' + (ev.done ? ' done' : '');
+            block.style.top = `${top}px`;
+            block.style.height = `${height}px`;
+            block.style.background = color;
             block.textContent = ev.title || 'Event';
 
             /* Click to select the day and show event details */
@@ -890,35 +809,78 @@ function renderTimeline() {
 
     const dayEvents = key && events[key] ? events[key] : [];
 
-    dayEvents.forEach((event, idx) => {
+    const raw = v => {
+        if (typeof v === 'string' && v.includes(':')) {
+            const [h, m] = v.split(':').map(Number);
+            return h + m / 60;
+        }
+        if (typeof v === 'number') return v;
+        return 9;
+    };
 
-        const raw = v => {
-            if (typeof v === 'string' && v.includes(':')) {
-                const [h, m] = v.split(':').map(Number);
-                return h + m / 60;
-            }
-            if (typeof v === 'number') return v;
-            return 9;
-        };
+    /* ---- Step 1: work out each task's start/end (keep original index for its color) ---- */
+    const items = dayEvents.map((event, idx) => {
         const start = raw(event.timeStart);
-        const end = raw(event.timeEnd) || start + 1;
+        const end = Math.max(raw(event.timeEnd) || start + 1, start + 0.5);
+        return { event, idx, start, end };
+    }).sort((a, b) => a.start - b.start || b.end - a.end);
 
-        const duration = Math.max(end - start, 0.5);
+    /* ---- Step 2: split into groups of tasks that overlap in time,
+            and give every task in a group its own column ---- */
+    let group = [];        // tasks in the current overlapping group
+    let groupEnd = -1;     // latest end time in the current group
+    const finishGroup = () => {
+        const cols = Math.max(...group.map(it => it.col)) + 1;
+        group.forEach(it => it.cols = cols);   // all tasks in a group share the same width
+        group = [];
+    };
+
+    items.forEach(it => {
+        if (group.length && it.start >= groupEnd) finishGroup();
+        // reuse the first column whose previous task has already ended
+        const colEnds = [];
+        group.forEach(g => { colEnds[g.col] = Math.max(colEnds[g.col] ?? -1, g.end); });
+        let col = colEnds.findIndex(e => e <= it.start);
+        if (col === -1) col = colEnds.length;
+        it.col = col;
+        group.push(it);
+        groupEnd = Math.max(groupEnd, it.end);
+    });
+    if (group.length) finishGroup();
+
+    /* ---- Step 3: draw the cards side by side ---- */
+    const LEFT = 35, RIGHT = 16, GAP = 6;   // px, matches .timeline-event left/right in timeline.css
+    const dotTops = new Set();
+
+    items.forEach(({ event, idx, start, end, col, cols }) => {
+
+        const duration = end - start;
 
         const top = start * hourHeight;
         const height = duration * hourHeight;
 
         const color = EVENT_COLORS[idx % EVENT_COLORS.length];
 
+        // only one dot per start time (avoids stacked dots for tasks starting together)
         const dot = document.createElement('div');
         dot.className = 'timeline-dot';
         dot.style.top = `${top}px`;
+        dot.style.borderColor = color;
+        if (dotTops.has(top)) dot.style.display = 'none';
+        dotTops.add(top);
 
         const card = document.createElement('div');
-        card.className = 'timeline-event';
+        card.className = 'timeline-event' + (cols >= 3 ? ' compact' : '') + (event.done ? ' done' : '');
         card.style.top = `${top - 10}px`;
-        card.style.height = `${height - 16}px`;
+        card.style.height = `${Math.max(height - 16, 28)}px`;
         card.style.borderLeft = `3px solid ${color}`;
+
+        // width = (available width / number of columns) minus a small gap
+        const avail = `(100% - ${LEFT + RIGHT}px)`;
+        card.style.left  = `calc(${LEFT}px + ${avail} * ${col / cols})`;
+        card.style.width = `calc(${avail} / ${cols} - ${cols > 1 ? GAP : 0}px)`;
+        card.style.right = 'auto';
+        card.title = `${event.title || 'Untitled'}`;
 
         const fmt = h => {
             const hrs = Math.floor(h);
@@ -960,6 +922,7 @@ timelineWrapper.addEventListener('wheel', (e) => {
         hourHeight = Math.max(60, Math.min(hourHeight, 240));
 
         generateTimeline();
+        renderTimeline();   // redraw tasks (generateTimeline clears them)
     }
 
 }, { passive: false });
@@ -1111,6 +1074,7 @@ generateTimeline();
     <!-- Link to external calendar JavaScript file -->
     <script src="calendartest.js"></script>
     <script src="modal.js"></script>
+    <script src="taskprogress.js"></script>
 
     <button class="floating-add-btn">+</button>
 </body>
